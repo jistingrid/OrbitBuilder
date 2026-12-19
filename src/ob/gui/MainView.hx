@@ -77,9 +77,9 @@ class MainView extends MainLayout {
 		}
 	}
 
-	/** The newest finished build. */
+	/** The newest finished build of the selected game. */
 	function latestBuild():Null<String> {
-		return PcBuild.latest(settings.current().outDir);
+		return PcBuild.latest(settings.current().outDir, mods.target == null ? "pc-" : mods.target.jobPrefix);
 	}
 
 	/** Play and Open folder only work once there is a finished build. */
@@ -92,7 +92,7 @@ class MainView extends MainLayout {
 	function play():Void {
 		var exe = latestBuild();
 		if (exe == null) {
-			log("No finished build yet.");
+			log("No finished build of this game yet.");
 			return;
 		}
 		log("Starting " + exe);
@@ -131,7 +131,14 @@ class MainView extends MainLayout {
 		inputPath = path;
 		swfField.text = path;
 		settings.setLastInput(path);
-		log('Game selected: ${Util.fileName(path)} (${FileSystem.stat(path).size} bytes).');
+		try {
+			mods.selectGame(path);
+			log('${mods.target.title} selected: ${Util.fileName(path)}, ${mods.mods.length} mod(s) for it.');
+		} catch (e:Dynamic) {
+			log("ERROR: " + Util.describe(e));
+		}
+		deobfCheck.disabled = mods.target != null && mods.target.cn;
+		refreshBuildButtons();
 	}
 
 	/** Opens the dialog that owns every external tool path, then saves on OK. */

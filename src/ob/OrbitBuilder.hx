@@ -32,9 +32,9 @@ class OrbitBuilder {
 		}
 		var log = function(line:String) Sys.println(line);
 		try {
-			var target = Patcher.loadTarget(appDir);
+			var target = Patcher.detect(appDir, args[1]);
 			ModStore.extractDefaults(appDir, log);
-			PcBuild.run(args[1], ModStore.load(appDir, log), target, ObSettings.load(appDir), log);
+			PcBuild.run(args[1], ModStore.loadFor(appDir, target.game, log), target, ObSettings.load(appDir), log);
 			return 0;
 		} catch (e:Dynamic) {
 			log("FAILED: " + Util.describe(e));
