@@ -179,6 +179,7 @@ package
                else if (read[k] != null && typeof read[k] == typeof options[k]) options[k] = read[k];
             }
             options.master = Math.max(0, Math.min(1, options.master));
+            if ([1, 2, 4].indexOf(options.picture) < 0) options.picture = 1;
          }
          catch (e:Error) {}
       }
@@ -326,7 +327,7 @@ package
             var s:* = type("starling.core.Starling").current;
             if (s == null || !s.contextValid || s.root == null || (drawnAt == 0 && s.stage.numChildren < 2)) return;
             // 4096 is the largest picture the graphics card is asked for.
-            var times:int = Math.max(1, options.picture);
+            var times:int = options.picture;
             while (times > 1 && Math.max(s.viewPort.width, s.viewPort.height) * times > 4096) times /= 2;
             if (s.viewPort.width >= s.stage.stageWidth) times = 1;
             if (times == drawnAt && (times < 2 || s.root.filter == smoother)) return;
@@ -653,7 +654,7 @@ package
          toggle(c, "Always on Top", "Keep the game above other windows.", 58, "onTop", applyWindow);
          toggle(c, "Keep Playing", "Don't pause when the window loses focus.", 122, "keepRunning", null);
          toggle(c, "Mute in Background", "No sound when the window loses focus.", 186, "muteAway", null);
-         toggle(c, "Smooth Picture", "Draws larger, then shrinks. 4x is the finest.", 250, "picture", null, [0, 2, 4]);
+         toggle(c, "Smooth Picture", "Click for 1x, 2x or 4x. 4x is the smoothest.", 250, "picture", null, [1, 2, 4]);
          note(s == null ? "BGM, SE and Voice can be set once the game has loaded." : "F1 opens and closes this menu.", DIM);
          button(panel, "Close", 160, PANEL_H - 72, 180, 52, TEAL, close);
       }
@@ -894,6 +895,7 @@ package
          to.addChild(b);
       }
 
+      /** A switch; with steps, each click goes to the next of these values. */
       private function toggle(to:Sprite, text:String, about:String, y:Number, key:String, changed:Function, steps:Array = null):void
       {
          const left:Number = 296, wide:Number = 116, high:Number = 48;
@@ -910,15 +912,18 @@ package
          row.addChild(mark);
          var paint:Function = function():void
          {
-            var on:Boolean = Boolean(options[key]);
+            var at:int = steps == null ? int(options[key]) : steps.indexOf(options[key]);
+            var on:Boolean = at > 0;
+            var knob:Number = high / 2 + (wide - high) * at / (steps == null ? 1 : steps.length - 1);
             mark.graphics.clear();
             mark.removeChildren();
             box(mark.graphics, on ? 0xFFAF28 : 0x4D4D4D, 0, 0, wide, high, high);
             box(mark.graphics, on ? ORANGE : INK, 3, 3, wide - 6, high - 6, high - 6);
             mark.graphics.beginFill(CARD);
-            mark.graphics.drawCircle(on ? wide - high / 2 : high / 2, high / 2, high / 2 - 3);
+            mark.graphics.drawCircle(knob, high / 2, high / 2 - 3);
             mark.graphics.endFill();
-            label(mark, on ? (steps == null ? "ON" : options[key] + "x") : "OFF", on ? 10 : high, high / 2 - 9, wide - high - 10, 11, 0xFFFFFF, TextFormatAlign.CENTER);
+            if (steps != null) label(mark, options[key] + "x", knob - high / 2, high / 2 - 11, high, 15, INK, TextFormatAlign.CENTER);
+            else label(mark, on ? "ON" : "OFF", on ? 10 : high, high / 2 - 9, wide - high - 10, 11, 0xFFFFFF, TextFormatAlign.CENTER);
          };
          paint();
          row.x = 28;
