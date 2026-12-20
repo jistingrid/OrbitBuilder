@@ -78,7 +78,7 @@ This fork can also build version 1.8.1, the game [GlobalPoint](https://github.co
 | Java, 64-bit | For example [Temurin](https://adoptium.net). Let its installer add Java to `PATH`: the AIR SDK looks for it there |
 | ANE files (`out_shim` folder) | [OrbitAne](https://github.com/Orbitingpoint/OrbitAne) |
 
-FFDec is not needed for 1.8.1.
+FFDec is only needed for the search fix mod. Without it, switch that mod off.
 
 **2. Put OrbitBuilder in place**
 
@@ -86,11 +86,11 @@ Copy the compiled program, the contents of `bin`, to a folder of its own, for ex
 
 **3. Set the tool paths**
 
-Open **Tools > Tool paths and build settings** and fill in **AIR SDK folder**, **Java executable** and the ANE folder (`out_shim`). Press **Check paths**. FFDec may stay missing.
+Open **Tools > Tool paths and build settings** and fill in **AIR SDK folder**, **Java executable**, the ANE folder (`out_shim`) and **FFDec.jar** ([FFDec](https://github.com/jindrapetrik/jpexs-decompiler/releases)). Press **Check paths**.
 
 **4. Choose the APK**
 
-Press **Browse** and pick the build 25 APK. OrbitBuilder recognises 1.8.1 by itself and shows the mods made for it. Leave **PC window and F1 menu** on if you want to resize the window and use the in-game PC options.
+Press **Browse** and pick the build 25 APK. OrbitBuilder recognises 1.8.1 by itself and shows the mods made for it. Leave **PC window and F1 menu** on if you want to resize the window and use the in-game PC options, and **Search and text boxes for PC** on for working searches. That one adds about a minute to the build.
 
 **5. Build**
 
