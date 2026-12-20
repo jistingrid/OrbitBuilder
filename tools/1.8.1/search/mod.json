@@ -1,0 +1,39 @@
+{
+    "name": "Search and text boxes for PC",
+    "description": "Searching units, equipment, ability souls, episodes and the encyclopedia ignores capital letters and spaces. While a text box is in use, buttons in the lower part of the screen can be clicked; the game blocks them for the keyboard of a phone.",
+    "type": "as3",
+    "game": "1.8.1",
+    "platform": "pc",
+    "enabled": true,
+    "config": [],
+    "targets": [
+        {
+            "target": "pinball.common.data.character.repository.OwnedCharacterSearcher",
+            "file": "OwnedCharacterSearcher.as"
+        },
+        {
+            "target": "pinball.common.data.character.repository.EpisodeCharacterSearcher",
+            "file": "EpisodeCharacterSearcher.as"
+        },
+        {
+            "target": "pinball.common.data.item.repository.OwnedEquipmentSearcher",
+            "file": "OwnedEquipmentSearcher.as"
+        },
+        {
+            "target": "pinball.common.data.item.repository.OwnedAbilitySoulSearcher",
+            "file": "OwnedAbilitySoulSearcher.as"
+        },
+        {
+            "target": "pinball.scene.encyclopedia.character.EncyclopediaCharacterSearcher",
+            "file": "EncyclopediaCharacterSearcher.as"
+        },
+        {
+            "target": "pinball.scene.encyclopedia.all.EncyclopediaAllKeywordListScene",
+            "file": "EncyclopediaAllKeywordListScene.as"
+        },
+        {
+            "target": "pinball.ui.component.inputText.InputTextView",
+            "file": "InputTextView.as"
+        }
+    ]
+}
