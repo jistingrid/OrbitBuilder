@@ -90,7 +90,7 @@ Open **Tools > Tool paths and build settings** and fill in **AIR SDK folder**, *
 
 **4. Choose the APK**
 
-Press **Browse** and pick the build 25 APK. OrbitBuilder recognises 1.8.1 by itself and shows the mods made for it. Leave **F1 menu** on if you want the in-game PC options.
+Press **Browse** and pick the build 25 APK. OrbitBuilder recognises 1.8.1 by itself and shows the mods made for it. Leave **PC window and F1 menu** on if you want to resize the window and use the in-game PC options.
 
 **5. Build**
 
@@ -100,7 +100,9 @@ Press **Build Windows (.exe)**. The game is put in `out\cn-<date>\WorldFlipperPC
 
 The game needs a GlobalPoint server and about 10.5 GB of game files before it can start. The [GlobalPoint companion for Windows](https://github.com/jistingrid/globalpoint-companion-pc) sets up both.
 
-### Keys in the game
+### Window and keys
+
+Drag the window's edges to resize it, or maximize it. The game keeps its shape, and the window opens at the size you last used.
 
 **F1** opens the PC options: volume, always on top, keep playing when the window loses focus, and the keys.
 

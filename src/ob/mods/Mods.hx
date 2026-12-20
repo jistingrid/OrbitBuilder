@@ -91,6 +91,8 @@ class Mod {
 	public var config:Array<ConfigSpec>;
 	/** The compiled code a "swf" mod adds to the game, else null. */
 	public var code:Null<Bytes> = null;
+	/** The mod lets the game follow its window's size ("resizable" in mod.json), so the window may be resized. */
+	public var resizable:Bool = false;
 	/** The game version it is written for ("game" in mod.json, 0.0.81 when missing). */
 	public var game:String = "0.0.81";
 
@@ -344,6 +346,7 @@ class ModStore {
 			patches, file, config
 		);
 		mod.game = str(meta, "game", mod.game);
+		mod.resizable = Reflect.field(meta, "resizable") == true || StringTools.startsWith(mod.id.toLowerCase(), "live-resize");
 		if (type == "swf") {
 			mod.code = zip.read(swfNames[0]);
 			mod.target = "nothing, it adds its own code";
