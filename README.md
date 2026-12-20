@@ -72,7 +72,7 @@ This fork can also build version 1.8.1, the game [GlobalPoint](https://github.co
 
 | What | Where |
 | --- | --- |
-| OrbitBuilder from this fork | [Releases](https://github.com/jistingrid/OrbitBuilder/releases), or [compile it](#compiling-the-project) from the `globalorbit` branch |
+| OrbitBuilder from this fork | [Compile it](#compiling-the-project) from the `globalorbit` branch |
 | World Flipper APK, **build 25** | [GlobalPoint's downloads](https://github.com/NekoWeeb19/globalpoint/blob/main/docs/INSTALL.md#downloads) |
 | AIR SDK | [airsdk.dev](https://airsdk.dev/docs/basics/install/windows) |
 | Java, 64-bit | For example [Temurin](https://adoptium.net). Let its installer add Java to `PATH`: the AIR SDK looks for it there |
@@ -80,9 +80,9 @@ This fork can also build version 1.8.1, the game [GlobalPoint](https://github.co
 
 FFDec is not needed for 1.8.1.
 
-**2. Unpack OrbitBuilder**
+**2. Put OrbitBuilder in place**
 
-Give it a folder of its own, for example `C:\WorldFlipper\OrbitBuilder`.
+Copy the compiled program, the contents of `bin`, to a folder of its own, for example `C:\WorldFlipper\OrbitBuilder`.
 
 **3. Set the tool paths**
 
