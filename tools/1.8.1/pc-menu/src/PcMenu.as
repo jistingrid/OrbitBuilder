@@ -43,7 +43,7 @@ package
       private static const W:Number = 540;
       private static const H:Number = 960;
       private static const PANEL_W:Number = 500;
-      private static const PANEL_H:Number = 764;
+      private static const PANEL_H:Number = 828;
       private static const CARD_W:Number = 468;
 
       // The colours of the game's own settings page.
@@ -90,6 +90,8 @@ package
       private var fitted:Number = 0;
 
       private var tab:int;
+      /** Draws the whole game at twice the size. */
+      private var smoother:*;
       private var waitingFor:String;
       private var panel:Sprite;
       private var drag:Function;
@@ -138,6 +140,7 @@ package
             if (shape != null) fitGame();
             if (isOpen) layout();
          });
+         root_.addEventListener(Event.ENTER_FRAME, smoothen);
          applyWindow();
          applyMaster(false);
       }
@@ -148,7 +151,7 @@ package
       {
          var keys:Object = {};
          for each (var a:Array in ACTIONS) keys[a[0]] = a[2];
-         return {master: 1, onTop: false, keepRunning: false, muteAway: false, keyboard: true, keys: keys, window: {}};
+         return {master: 1, onTop: false, keepRunning: false, muteAway: false, smooth: true, keyboard: true, keys: keys, window: {}};
       }
 
       private static function file():File
@@ -309,6 +312,31 @@ package
             status.safeAreaBottomMargin = shape.safeAreaBottomMargin;
          }
          catch (x:Error) {}
+      }
+
+      /**
+       * The game's images have no smaller versions of themselves and its pixel art isn't smoothed, so shrunk
+       * they lose rows of pixels. Drawn at twice the size and shrunk as one picture, they keep them.
+       */
+      private function smoothen(e:Event):void
+      {
+         try
+         {
+            var s:* = type("starling.core.Starling").current;
+            if (s == null || !s.contextValid || s.root == null || (smoother == null && s.stage.numChildren < 2)) return;
+            var on:Boolean = options.smooth && s.viewPort.width < s.stage.stageWidth;
+            if (on == (smoother != null && s.root.filter == smoother)) return;
+            if (!on) { s.root.filter = null; return; }
+            if (smoother == null)
+            {
+               smoother = new (type("starling.filters.FragmentFilter"))();
+               smoother.resolution = 2;
+               // The game puts its layers next to the empty root; only together can they be drawn as one.
+               while (s.stage.numChildren > 1) s.root.addChild(s.stage.getChildAt(1));
+            }
+            s.root.filter = smoother;
+         }
+         catch (x:Error) { trace("[PcMenu] smoothing: " + x); }
       }
 
       private function applyMaster(away:Boolean):void
@@ -613,12 +641,13 @@ package
          var rows:Array = [["BGM", "bgmVolume"], ["SE", "soundEffectVolume"], ["Voice", "voiceVolume"]];
          for (var i:int = 0; i < 3; i++) volume(c, rows[i][0], rows[i][1], 102 + i * 42, s);
 
-         c = card("Window", 390, 256);
+         c = card("Window", 390, 320);
          toggle(c, "Always on Top", "Keep the game above other windows.", 58, "onTop", applyWindow);
          toggle(c, "Keep Playing", "Don't pause when the window loses focus.", 122, "keepRunning", null);
          toggle(c, "Mute in Background", "No sound when the window loses focus.", 186, "muteAway", null);
+         toggle(c, "Smooth Picture", "Softer, cleaner images in a small window.", 250, "smooth", null);
          note(s == null ? "BGM, SE and Voice can be set once the game has loaded." : "F1 opens and closes this menu.", DIM);
-         button(panel, "Close", 160, 692, 180, 52, TEAL, close);
+         button(panel, "Close", 160, PANEL_H - 72, 180, 52, TEAL, close);
       }
 
       private function volume(to:Sprite, name:String, key:String, y:Number, s:*):void
@@ -628,18 +657,18 @@ package
 
       private function drawKeys():void
       {
-         var c:Sprite = card("Controls", 134, 512);
+         var c:Sprite = card("Controls", 134, 576);
          toggle(c, "Use Keyboard", "Play battles with the keys below.", 58, "keyboard", releaseAll);
          for (var i:int = 0; i < ACTIONS.length; i++) keyRow(c, ACTIONS[i], 122 + i * 42);
          note(waitingFor == null ? "Click a key to change it." : "Press the new key. Esc cancels, Delete leaves it empty.", waitingFor == null ? DIM : ORANGE);
-         button(panel, "Reset Keys", 60, 692, 180, 52, INK, function():void
+         button(panel, "Reset Keys", 60, PANEL_H - 72, 180, 52, INK, function():void
          {
             options.keys = defaults().keys;
             waitingFor = null;
             save();
             draw();
          });
-         button(panel, "Close", 260, 692, 180, 52, TEAL, close);
+         button(panel, "Close", 260, PANEL_H - 72, 180, 52, TEAL, close);
       }
 
       private function keyRow(to:Sprite, a:Array, y:Number):void
@@ -733,7 +762,7 @@ package
 
       private function note(text:String, color:uint):void
       {
-         label(panel, text, 16, 656, CARD_W, 15, color, TextFormatAlign.CENTER);
+         label(panel, text, 16, PANEL_H - 108, CARD_W, 15, color, TextFormatAlign.CENTER);
       }
 
       /** The page title: a dark checked ribbon with an orange start and an arrow end. */
