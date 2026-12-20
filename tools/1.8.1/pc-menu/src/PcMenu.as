@@ -330,6 +330,10 @@ package
             var times:int = options.picture;
             while (times > 1 && Math.max(s.viewPort.width, s.viewPort.height) * times > 4096) times /= 2;
             if (s.viewPort.width >= s.stage.stageWidth) times = 1;
+            // With the sharp pictures mod, what the game draws into pictures of its own is made as sharp,
+            // up to the size the art was made for; else it would be stretched from a small one and blurry.
+            var textures:* = type("starling.textures.Texture");
+            if (textures.hasOwnProperty("pcMinScale")) textures.pcMinScale = times > 1 ? Math.min(s.contentScaleFactor * times, 1) : 0;
             if (times == drawnAt && (times < 2 || s.root.filter == smoother)) return;
             // The game puts its layers next to the empty root; only together can they be drawn as one.
             while (s.stage.numChildren > 1) s.root.addChild(s.stage.getChildAt(1));

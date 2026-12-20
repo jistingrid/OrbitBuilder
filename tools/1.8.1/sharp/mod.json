@@ -1,0 +1,14 @@
+{
+    "name": "Sharp pictures with Smooth Picture",
+    "description": "With Smooth Picture on (PC window and F1 menu), unit art, texts and effects that the game draws while playing are made sharp too, instead of blurry in small windows.",
+    "type": "as3",
+    "game": "1.8.1",
+    "platform": "pc",
+    "enabled": true,
+    "config": [],
+    "targets": [
+        { "target": "starling.textures.Texture", "file": "Texture.as" },
+        { "target": "starling.filters.FilterHelper", "file": "FilterHelper.as" },
+        { "target": "starling.text.TextField", "file": "TextField.as" }
+    ]
+}
