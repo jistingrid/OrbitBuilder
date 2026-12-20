@@ -618,6 +618,9 @@ package
 
       private function draw():void
       {
+         // The button just clicked has the keyboard focus and goes away with the old panel;
+         // keys sent to it would never reach this menu.
+         if (panel != null && root_.focus != null && panel.contains(root_.focus)) root_.focus = null;
          if (panel != null) removeChild(panel);
          panel = new Sprite();
          box(panel.graphics, PAGE, 0, 0, PANEL_W, PANEL_H, 32);
