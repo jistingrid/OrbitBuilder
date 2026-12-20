@@ -90,8 +90,9 @@ package
       private var fitted:Number = 0;
 
       private var tab:int;
-      /** Draws the whole game at twice the size. */
+      /** Draws the whole game larger, and how many times; 0 until the game has begun. */
       private var smoother:*;
+      private var drawnAt:int;
       private var waitingFor:String;
       private var panel:Sprite;
       private var drag:Function;
@@ -151,7 +152,7 @@ package
       {
          var keys:Object = {};
          for each (var a:Array in ACTIONS) keys[a[0]] = a[2];
-         return {master: 1, onTop: false, keepRunning: false, muteAway: false, smooth: true, keyboard: true, keys: keys, window: {}};
+         return {master: 1, onTop: false, keepRunning: false, muteAway: false, picture: 4, keyboard: true, keys: keys, window: {}};
       }
 
       private static function file():File
@@ -316,25 +317,32 @@ package
 
       /**
        * The game's images have no smaller versions of themselves and its pixel art isn't smoothed, so shrunk
-       * they lose rows of pixels. Drawn at twice the size and shrunk as one picture, they keep them.
+       * they lose rows of pixels. Drawn at 2 or 4 times the size and shrunk as one picture, they keep them.
        */
       private function smoothen(e:Event):void
       {
          try
          {
             var s:* = type("starling.core.Starling").current;
-            if (s == null || !s.contextValid || s.root == null || (smoother == null && s.stage.numChildren < 2)) return;
-            var on:Boolean = options.smooth && s.viewPort.width < s.stage.stageWidth;
-            if (on == (smoother != null && s.root.filter == smoother)) return;
-            if (!on) { s.root.filter = null; return; }
-            if (smoother == null)
+            if (s == null || !s.contextValid || s.root == null || (drawnAt == 0 && s.stage.numChildren < 2)) return;
+            // 4096 is the largest picture the graphics card is asked for.
+            var times:int = Math.max(1, options.picture);
+            while (times > 1 && Math.max(s.viewPort.width, s.viewPort.height) * times > 4096) times /= 2;
+            if (s.viewPort.width >= s.stage.stageWidth) times = 1;
+            if (times == drawnAt && (times < 2 || s.root.filter == smoother)) return;
+            // The game puts its layers next to the empty root; only together can they be drawn as one.
+            while (s.stage.numChildren > 1) s.root.addChild(s.stage.getChildAt(1));
+            var old:* = smoother;
+            smoother = null;
+            if (times == 4) smoother = new Shrinker();
+            else if (times == 2)
             {
                smoother = new (type("starling.filters.FragmentFilter"))();
                smoother.resolution = 2;
-               // The game puts its layers next to the empty root; only together can they be drawn as one.
-               while (s.stage.numChildren > 1) s.root.addChild(s.stage.getChildAt(1));
             }
             s.root.filter = smoother;
+            if (old != null) old.dispose();
+            drawnAt = times;
          }
          catch (x:Error) { trace("[PcMenu] smoothing: " + x); }
       }
@@ -645,7 +653,7 @@ package
          toggle(c, "Always on Top", "Keep the game above other windows.", 58, "onTop", applyWindow);
          toggle(c, "Keep Playing", "Don't pause when the window loses focus.", 122, "keepRunning", null);
          toggle(c, "Mute in Background", "No sound when the window loses focus.", 186, "muteAway", null);
-         toggle(c, "Smooth Picture", "Softer, cleaner images in a small window.", 250, "smooth", null);
+         toggle(c, "Smooth Picture", "Draws larger, then shrinks. 4x is the finest.", 250, "picture", null, [0, 2, 4]);
          note(s == null ? "BGM, SE and Voice can be set once the game has loaded." : "F1 opens and closes this menu.", DIM);
          button(panel, "Close", 160, PANEL_H - 72, 180, 52, TEAL, close);
       }
@@ -886,7 +894,7 @@ package
          to.addChild(b);
       }
 
-      private function toggle(to:Sprite, text:String, about:String, y:Number, key:String, changed:Function):void
+      private function toggle(to:Sprite, text:String, about:String, y:Number, key:String, changed:Function, steps:Array = null):void
       {
          const left:Number = 296, wide:Number = 116, high:Number = 48;
          var row:Sprite = new Sprite();
@@ -902,7 +910,7 @@ package
          row.addChild(mark);
          var paint:Function = function():void
          {
-            var on:Boolean = options[key];
+            var on:Boolean = Boolean(options[key]);
             mark.graphics.clear();
             mark.removeChildren();
             box(mark.graphics, on ? 0xFFAF28 : 0x4D4D4D, 0, 0, wide, high, high);
@@ -910,7 +918,7 @@ package
             mark.graphics.beginFill(CARD);
             mark.graphics.drawCircle(on ? wide - high / 2 : high / 2, high / 2, high / 2 - 3);
             mark.graphics.endFill();
-            label(mark, on ? "ON" : "OFF", on ? 10 : high, high / 2 - 9, wide - high - 10, 11, 0xFFFFFF, TextFormatAlign.CENTER);
+            label(mark, on ? (steps == null ? "ON" : options[key] + "x") : "OFF", on ? 10 : high, high / 2 - 9, wide - high - 10, 11, 0xFFFFFF, TextFormatAlign.CENTER);
          };
          paint();
          row.x = 28;
@@ -918,7 +926,7 @@ package
          row.buttonMode = true;
          row.addEventListener(MouseEvent.CLICK, function(e:MouseEvent):void
          {
-            options[key] = !options[key];
+            options[key] = steps == null ? !options[key] : steps[(steps.indexOf(options[key]) + 1) % steps.length];
             paint();
             save();
             if (changed != null) changed();
@@ -967,5 +975,65 @@ package
          }
          to.addChild(row);
       }
+   }
+}
+
+import flash.geom.Matrix3D;
+import flash.geom.Rectangle;
+import flash.system.ApplicationDomain;
+import starling.filters.FragmentFilter;
+import starling.filters.IFilterHelper;
+import starling.rendering.Painter;
+import starling.textures.Texture;
+
+/**
+ * Draws its target at four times the size and halves it twice. Going from 4 to 1 in one step
+ * would read only 4 of every 16 pixels. It is in this file because only the last file of an SWF
+ * starts by itself, and that has to be the menu.
+ */
+class Shrinker extends FragmentFilter
+{
+   private var half:Matrix3D = new Matrix3D();
+
+   public function Shrinker()
+   {
+      super();
+      resolution = 4;
+   }
+
+   override public function get numPasses():int { return 2; }
+
+   override public function process(painter:Painter, helper:IFilterHelper, input0:Texture = null, input1:Texture = null, input2:Texture = null, input3:Texture = null):Texture
+   {
+      var h:* = helper;
+      var small:* = h.getTexture(0.5);
+      if (small == null) return super.process(painter, helper, input0);
+      ApplicationDomain.currentDomain.getDefinition("starling.utils.MatrixUtil")
+         .createPerspectiveProjectionMatrix(0, 0, small.root.width * 2, small.root.height * 2, 0, 0, null, half);
+      pass(painter, input0, small, half, null);
+      // null when this is the last step, which goes straight to the window
+      if (h.getTexture() != null) return small;
+      var state:* = Object(painter).state;
+      state.clipRect = h.clipRect;
+      state.projectionMatrix3D.copyFrom(h.projectionMatrix3D);
+      pass(painter, small, h.renderTarget, h.projectionMatrix3D, h.targetBounds);
+      h.putTexture(small);
+      return null;
+   }
+
+   private function pass(p:*, from:*, to:*, projection:Matrix3D, bounds:Rectangle):void
+   {
+      var e:* = effect, v:* = vertexData, i:* = indexData;
+      p.state.renderTarget = to;
+      p.prepareToDraw();
+      p.drawCount += 1;
+      from.setupVertexPositions(v, 0, "position", bounds);
+      from.setupTextureCoordinates(v);
+      e.textureSmoothing = "bilinear";
+      e.texture = from;
+      e.mvpMatrix3D = projection;
+      e.uploadVertexData(v);
+      e.uploadIndexData(i);
+      e.render(0, i.numTriangles);
    }
 }

@@ -102,7 +102,7 @@ The game needs a GlobalPoint server and about 10.5 GB of game files before it ca
 
 ### Window and keys
 
-Drag the window's edges to resize it, or maximize it. The game keeps its shape, and the window opens at the size you last used. Small windows are drawn smoothly; **Smooth Picture** in the F1 menu turns that off.
+Drag the window's edges to resize it, or maximize it. The game keeps its shape, and the window opens at the size you last used. Small windows are drawn smoothly; **Smooth Picture** in the F1 menu sets how finely (4x or 2x) or turns it off.
 
 **F1** opens the PC options: volume, always on top, keep playing when the window loses focus, smooth picture, and the keys.
 
