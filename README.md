@@ -64,6 +64,55 @@ Click **Build** to generate your APK.
 The resulting file will be placed in the specified output folder.
 
 ---
+## World Flipper 1.8.1 (GlobalPoint) on Windows
+
+This fork can also build version 1.8.1, the game [GlobalPoint](https://github.com/NekoWeeb19/globalpoint) uses. The game is not included: you bring your own APK.
+
+**1. Get what you need**
+
+| What | Where |
+| --- | --- |
+| OrbitBuilder from this fork | [Releases](https://github.com/jistingrid/OrbitBuilder/releases), or [compile it](#compiling-the-project) from the `globalorbit` branch |
+| World Flipper APK, **build 25** | [GlobalPoint's downloads](https://github.com/NekoWeeb19/globalpoint/blob/main/docs/INSTALL.md#downloads) |
+| AIR SDK | [airsdk.dev](https://airsdk.dev/docs/basics/install/windows) |
+| Java, 64-bit | For example [Temurin](https://adoptium.net). Let its installer add Java to `PATH`: the AIR SDK looks for it there |
+| ANE files (`out_shim` folder) | [OrbitAne](https://github.com/Orbitingpoint/OrbitAne) |
+
+FFDec is not needed for 1.8.1.
+
+**2. Unpack OrbitBuilder**
+
+Give it a folder of its own, for example `C:\WorldFlipper\OrbitBuilder`.
+
+**3. Set the tool paths**
+
+Open **Tools > Tool paths and build settings** and fill in **AIR SDK folder**, **Java executable** and the ANE folder (`out_shim`). Press **Check paths**. FFDec may stay missing.
+
+**4. Choose the APK**
+
+Press **Browse** and pick the build 25 APK. OrbitBuilder recognises 1.8.1 by itself and shows the mods made for it. Leave **F1 menu** on if you want the in-game PC options.
+
+**5. Build**
+
+Press **Build Windows (.exe)**. The game is put in `out\cn-<date>\WorldFlipperPC`, inside OrbitBuilder's folder unless you changed the output folder.
+
+**6. Set up the server and the game files**
+
+The game needs a GlobalPoint server and about 10.5 GB of game files before it can start. The [GlobalPoint companion for Windows](https://github.com/jistingrid/globalpoint-companion-pc) sets up both.
+
+### Keys in the game
+
+**F1** opens the PC options: volume, always on top, keep playing when the window loses focus, and the keys.
+
+| Action | Key |
+| --- | --- |
+| Flip and dash | Left / Right |
+| Flip only | Space |
+| Skills | 1, 2, 3 |
+| Auto mode / auto skill | A / S |
+| Pause, back | Esc |
+
+---
 ## Compiling the Project
 
 ### Requirements
