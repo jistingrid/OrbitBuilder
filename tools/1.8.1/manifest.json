@@ -1,0 +1,93 @@
+[
+ {
+  "id": "pinball.ane.googleId",
+  "versionNumber": "1.0.0",
+  "dll": "googleid.dll",
+  "platforms": [
+   "Windows-x86",
+   "Windows-x86-64"
+  ],
+  "shimTag": "googleid",
+  "nativeDll": null,
+  "classes": [
+   "pinball.ane.googleId.GoogleIdExtension"
+  ],
+  "source": "ext/pinball.ane.googleId/src"
+ },
+ {
+  "id": "jp.cygames.GooglePlayServicesANE",
+  "versionNumber": "1.0.0",
+  "dll": "gplay.dll",
+  "platforms": [
+   "Windows-x86",
+   "Windows-x86-64"
+  ],
+  "shimTag": "gplay",
+  "nativeDll": null,
+  "classes": [
+   "jp.cygames.GooglePlayServicesANE.GooglePlayServicesBase"
+  ],
+  "source": "ext/jp.cygames.GooglePlayServicesANE/src"
+ },
+ {
+  "id": "com.tuarua.frekotlin",
+  "versionNumber": "1.0.0",
+  "dll": "frekotlin.dll",
+  "platforms": [
+   "Windows-x86",
+   "Windows-x86-64"
+  ],
+  "shimTag": "frekotlin",
+  "nativeDll": null,
+  "classes": [
+   "com.tuarua.FreKotlinANE"
+  ],
+  "source": "ext/com.tuarua.frekotlin/src"
+ },
+ {
+  "id": "com.gibits.leitingaar",
+  "versionNumber": "1.0.0",
+  "dll": "leiting.dll",
+  "platforms": [
+   "Windows-x86",
+   "Windows-x86-64"
+  ],
+  "shimTag": "leiting",
+  "nativeDll": null,
+  "classes": [
+   "com.gibits.leitingaar.LeitingSDKExtension",
+   "com.gibits.leitingaar.events.CallBack"
+  ],
+  "source": "ext/com.gibits.leitingaar/src"
+ },
+ {
+  "id": "com.gbitstools",
+  "versionNumber": "1.0.0",
+  "dll": "gbitstools.dll",
+  "platforms": [
+   "Windows-x86",
+   "Windows-x86-64"
+  ],
+  "shimTag": "gbitstools",
+  "nativeDll": null,
+  "classes": [
+   "com.gbitstools.ane.extension.GbitsToolsExtension"
+  ],
+  "source": "ext/com.gbitstools/src"
+ },
+ {
+  "id": "pinball.assetDownload",
+  "versionNumber": "1.0.0",
+  "dll": "assetdl.dll",
+  "platforms": [
+   "Windows-x86",
+   "Windows-x86-64"
+  ],
+  "shimTag": "assetdl",
+  "nativeDll": null,
+  "classes": [
+   "pinball.assetDownload.AssetDownloadExtension"
+  ],
+  "source": "ext/pinball.assetDownload/src"
+ }
+]

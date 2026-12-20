@@ -1,0 +1,10 @@
+{
+    "name":  "PC window and F1 menu: resizing, volume, keyboard controls",
+    "description":  "Lets the window be resized. Press F1 in the game for volume, always on top, playing on when the window loses focus, and keys for flipping, skills and the back button. Saves and servers are not affected.",
+    "type":  "swf",
+    "game":  "1.8.1",
+    "platform":  "pc",
+    "resizable":  true,
+    "enabled":  true,
+    "config":  []
+}
